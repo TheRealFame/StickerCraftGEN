@@ -1,0 +1,17 @@
+# Build artifacts
+/target/
+*.log
+
+# Runtime caches, Valve/CS2 extracted assets, models, and local user data (never redistribute)
+/assets/
+/models/
+/tools/
+/library/
+/exports/
+*.glb
+*.gguf
+*.vpk
+*.vtex_c
+*.vmat_c
+*.vcompmat_c
+.DS_Store

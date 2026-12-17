@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>STICKERCRAFTGEN // CS2 Panorama Workshop</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+  <!-- TOP TOOLBAR / CUSTOM FRAMELESS TITLEBAR -->
+  <header class="topbar panel" id="win-drag-area">
+    <div class="brand">
+      <div class="brand-accent"></div>
+      <div class="brand-title">
+        <span class="brand-name">STICKERCRAFT<span class="gold">GEN</span></span>
+        <span class="brand-sub">CS2 PANORAMA WORKBENCH</span>
+      </div>
+    </div>
+
+    <div class="toolbar-actions">
+      <div class="status-pill" id="api-status">CATALOG: INIT</div>
+      <div class="status-pill" id="vlm-status">VLM: IDLE</div>
+      <button class="btn" id="btn-new-skin" title="Reset active weapon, float, seed, and clear all 5 sticker slots">NEW SKIN</button>
+      <button class="btn btn-gold" id="btn-save-skin" title="Save current craft, !gen code, and thumbnail to local Library">SAVE</button>
+      <button class="btn btn-ct" id="btn-open-library" title="Open saved crafts library">LIBRARY (<span id="lib-count">0</span>)</button>
+      <div class="win-controls">
+        <button class="win-btn" id="btn-win-min" title="Minimize">─</button>
+        <button class="win-btn" id="btn-win-max" title="Maximize / Restore">□</button>
+        <button class="win-btn win-close" id="btn-win-close" title="Close">✕</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3-PANEL MAIN WORKSPACE -->
+  <main class="workspace">
+    <!-- LEFT PANEL: Bot Chat, Mode Switcher & Prompt -->
+    <section class="panel panel-left">
+      <div class="panel-header">
+        <span>TACTICAL CRAFT BOT</span>
+        <button class="btn btn-xs" id="btn-restart-vlm" title="Restart stickercraftgen-vlm sidecar">RESTART AI</button>
+      </div>
+
+      <!-- Mode Switcher (4 distinct CS2 craft profiles) -->
+      <div class="mode-switcher">
+        <button class="mode-btn active" data-mode="COLOR_MATCH" id="mode-color-match" title="Matches sticker dominant RGB hues to your active weapon skin">
+          <span class="mode-title">COLOR MATCH</span>
+          <span class="mode-desc">TRUE SKIN HUE HARMONY</span>
+        </button>
+        <button class="mode-btn" data-mode="SHOWCASE" id="mode-showcase" title="Builds a cohesive 5x tournament/team Holo lineup with clean 78% borderless scrapes">
+          <span class="mode-title">CLEAN SET</span>
+          <span class="mode-desc">COHESIVE TEAM / EVENT</span>
+        </button>
+        <button class="mode-btn" data-mode="BUDGET" id="mode-budget" title="Picks affordable modern Glitters/Papers and scrapes borders for a budget Holo look">
+          <span class="mode-title">BUDGET</span>
+          <span class="mode-desc">AFFORDABLE / NO KATO</span>
+        </button>
+        <button class="mode-btn" data-mode="WACKY" id="mode-wacky" title="Clusters overlapping meme/character stickers with chaotic angles and partial scrapes">
+          <span class="mode-title">WACKY</span>
+          <span class="mode-desc">CURSED / OVERLAP</span>
+        </button>
+      </div>
+
+      <!-- Collapsible Side System Prompt Editor -->
+      <details class="sys-prompt-drawer" id="sys-prompt-drawer">
+        <summary>
+          <span>SIDE SYSTEM PROMPT</span>
+          <span class="badge" id="prompt-mode-badge">SHOWCASE</span>
+        </summary>
+        <div class="sys-prompt-body">
+          <textarea id="sys-prompt-editor" spellcheck="false"></textarea>
+          <div class="sys-prompt-actions">
+            <button class="btn btn-xs" id="btn-reset-prompt">RESET DEFAULT</button>
+            <button class="btn btn-xs btn-gold" id="btn-apply-prompt">APPLY PROMPT</button>
+          </div>
+        </div>
+      </details>
+
+      <!-- Tactical Comms Log -->
+      <div class="comms-log" id="comms-log"></div>
+
+      <!-- Prompt Input -->
+      <div class="prompt-box">
+        <textarea id="user-prompt" rows="2" placeholder="Describe your craft... e.g. 'clean blue holo lineup' or 'cursed frog face'"></textarea>
+        <div class="prompt-controls">
+          <label class="steps-label" title="Number of visual steering refinements run by the Vulkan VLM sidecar">
+            VLM STEPS
+            <input type="number" id="vlm-steps" min="1" max="12" value="4" />
+          </label>
+          <button class="btn btn-gold" id="btn-craft" title="Generate & VLM-steer a 5-sticker craft from your prompt">CRAFT</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN -->
+    <div class="right-col">
+      <!-- TOP-RIGHT PANEL: Live Viewport & Export -->
+      <section class="panel panel-viewport">
+        <div class="panel-header">
+          <div class="viewport-tabs">
+            <button class="tab-btn active" id="view-3d">3D INSPECT VIEW</button>
+            <button class="tab-btn" id="view-2d">2D FLAT WEAPON</button>
+            <button class="tab-btn" id="view-inventory">STEAM INVENTORY</button>
+          </div>
+          <div class="viewport-actions">
+            <select id="select-backdrop" title="CS2 Map Backdrop & Lighting" style="background:#0e1217;color:#e6edf3;color-scheme:dark;border:1px solid rgba(130,148,170,0.3);border-radius:2px;padding:4px 8px;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;">
+              <option value="studio">STUDIO</option>
+              <option value="dust2" selected>DUST 2</option>
+              <option value="mirage">MIRAGE</option>
+              <option value="nuke">NUKE</option>
+              <option value="vertigo">VERTIGO</option>
+              <option value="italy_sunset">ITALY SUNSET</option>
+            </select>
+            <button class="btn btn-xs" id="btn-fx-rain" title="Toggle Rain & Wet Surface Sheen">FX: CLEAR</button>
+            <button class="btn btn-xs" id="btn-extract-glb" title="Extract or refresh this weapon's 3D mesh from your local CS2 VPK">EXTRACT VPK</button>
+            <button class="btn btn-xs btn-ct" id="btn-copy-gen" title="Copy !gen command for CSFloat / Broskins inspect servers">COPY !GEN</button>
+            <button class="btn btn-xs btn-gold" id="btn-copy-g" title="Copy !g command for CS2Inspects / Epidemic inspect servers">COPY !G</button>
+            <button class="btn btn-xs" id="btn-save-pngs" title="Export 2D and UV PNGs to ./exports/">SAVE PNGS</button>
+          </div>
+        </div>
+
+        <div class="viewport-stage">
+          <canvas id="canvas-glb" width="960" height="460"></canvas>
+          <canvas id="canvas-glb-stickers" class="hidden" width="960" height="460"></canvas>
+          <canvas id="canvas-3d" class="hidden" width="960" height="460"></canvas>
+          <img id="preview-2d" class="hidden" draggable="false" alt="2D weapon sticker preview" />
+          <div id="inventory-pane" class="inventory-pane hidden">
+            <div class="inv-toolbar">
+              <div class="inv-toolbar-row">
+                <button class="btn btn-xs" id="btn-inv-lock" title="Lock weapon, skin, sticker search, and AI crafting strictly to your ON inventory items">INV LOCK: OFF</button>
+                <input type="text" id="inv-query" placeholder="SteamID64, profile URL, or vanity name..." title="Enter a public SteamID64, profile URL, or custom vanity URL" />
+                <button class="btn btn-xs btn-ct" id="btn-inv-fetch" title="Fetch & index a public CS2 Steam inventory and export CSV">FETCH STEAM</button>
+                <button class="btn btn-xs" id="btn-inv-default" title="Load your built-in 203-weapon inventory">MY INV</button>
+                <button class="btn btn-xs" id="btn-inv-import" title="Import a .csv or trade-up .txt inventory file">IMPORT FILE</button>
+                <input type="file" id="inv-file-input" accept=".csv,.txt" class="hidden" />
+                <button class="btn btn-xs btn-gold" id="btn-inv-csv" title="Export the active inventory to ./exports/inventory_*.csv">EXPORT CSV</button>
+              </div>
+              <div class="inv-toolbar-row">
+                <input type="text" id="inv-filter" placeholder="Filter by weapon, skin, rarity, or collection..." />
+                <button class="btn btn-xs" id="btn-inv-all-on" title="Include all inventory items in AI crafting & locked dropdowns">ALL ON</button>
+                <button class="btn btn-xs" id="btn-inv-all-off" title="Exclude all inventory items">ALL OFF</button>
+              </div>
+            </div>
+            <div class="inv-summary" id="inv-summary">LOADING INVENTORY...</div>
+            <div class="inv-grid" id="inv-grid"></div>
+          </div>
+          <div class="viewport-hud" id="viewport-hud">
+            <span id="hud-weapon">AK-47</span>
+            <span id="hud-hint">DRAG TO ORBIT • SCROLL TO ZOOM</span>
+          </div>
+        </div>
+
+        <div class="gen-bar">
+          <span class="gen-label">!GEN</span>
+          <input type="text" id="gen-output" readonly value="!gen 7 0 0 0.0000 0 0 0 0 0 0 0 0 0 0" />
+        </div>
+      </section>
+
+      <!-- BOTTOM-RIGHT PANEL: Loadout & Sticker Inspector -->
+      <section class="panel panel-inspector">
+        <div class="panel-header">
+          <span>LOADOUT &amp; STICKER INSPECTOR</span>
+          <span class="muted" id="inspect-rarity-label">READY</span>
+        </div>
+
+        <div class="loadout-row">
+          <div class="field">
+            <label>WEAPON</label>
+            <select id="select-weapon"></select>
+          </div>
+          <div class="field field-wide">
+            <label>SKIN FINISH</label>
+            <select id="select-skin"></select>
+          </div>
+          <div class="field">
+            <label>FLOAT <span id="float-readout" class="gold">0.0100</span></label>
+            <input type="range" id="input-float" min="0" max="1" step="0.001" value="0.01" />
+          </div>
+          <div class="field field-seed">
+            <label>PATTERN SEED</label>
+            <input type="number" id="input-seed" min="0" max="1000" value="420" />
+          </div>
+        </div>
+
+        <div class="sticker-search-row">
+          <input type="text" id="sticker-search" placeholder="Search stickers by name, team, or def_index (e.g. 'navi', 'banana', 'katowice')..." />
+          <button class="btn btn-xs" id="btn-search-stickers">SEARCH</button>
+          <span class="muted" id="target-slot-label">ACTIVE SLOT: #0</span>
+        </div>
+        <div class="sticker-results" id="sticker-results"></div>
+
+        <!-- 5 Sticker Slots -->
+        <div class="slots-grid" id="slots-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- LIBRARY MODAL -->
+  <div class="modal-backdrop hidden" id="library-modal">
+    <div class="modal panel">
+      <div class="panel-header">
+        <span>SAVED CRAFTS LIBRARY</span>
+        <button class="btn btn-xs" id="btn-close-library">CLOSE [ESC]</button>
+      </div>
+      <div class="library-grid" id="library-grid"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="/glb_viewer.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
