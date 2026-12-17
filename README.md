@@ -1,6 +1,8 @@
-# StickerCraftGEN (Clean-Room MIT)
+# StickerCraftGEN
 
-An open-source, clean-room CS2 Panorama-inspired sticker craft workbench and local Vulkan VLM studio built in Rust under the **MIT License**.
+An open-source CS2 Panorama-inspired sticker craft workbench and local Vulkan VLM studio built in Rust under the **MIT License**.
+
+![StickerCraftGEN Workbench](docs/screenshots/workbench.png)
 
 ## Features
 
